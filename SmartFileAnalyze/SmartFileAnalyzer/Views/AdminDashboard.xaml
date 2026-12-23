@@ -1,0 +1,45 @@
+﻿<Window x:Class="SmartFileAnalyzer.Views.AdminDashboard"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Admin Dashboard" Height="600" Width="900"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop x:Name="AGrad1" Color="#0B0F19" Offset="0.0"/>
+                <GradientStop x:Name="AGrad2" Color="#1E1B4B" Offset="0.5"/>
+                <GradientStop x:Name="AGrad3" Color="#3B0764" Offset="1.0"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+        <Grid.Triggers>
+            <EventTrigger RoutedEvent="Loaded">
+                <BeginStoryboard>
+                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                        <ColorAnimation Storyboard.TargetName="AGrad1" Storyboard.TargetProperty="Color" To="#1E1B4B" Duration="0:0:8"/>
+                        <ColorAnimation Storyboard.TargetName="AGrad3" Storyboard.TargetProperty="Color" To="#581C87" Duration="0:0:10"/>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Grid.Triggers>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <materialDesign:ColorZone Mode="Standard" Background="#66000000" Padding="20">
+            <DockPanel>
+                <TextBlock Text="👑 Administrator Panel" FontWeight="Bold" Foreground="White" FontSize="20" VerticalAlignment="Center"/>
+                <Button Content="Logout" Click="Logout_Click" HorizontalAlignment="Right" Foreground="White" Style="{StaticResource MaterialDesignFlatButton}"/>
+            </DockPanel>
+        </materialDesign:ColorZone>
+
+        <materialDesign:Card Grid.Row="1" Margin="30" Background="#99121212" UniformCornerRadius="15">
+            <StackPanel Margin="20">
+                <TextBlock Text="Registered User Database" Foreground="#A78BFA" Margin="0,0,0,15" FontWeight="SemiBold"/>
+                <DataGrid x:Name="UsersGrid" AutoGenerateColumns="True" Background="Transparent" Foreground="White" BorderThickness="0" IsReadOnly="True"/>
+            </StackPanel>
+        </materialDesign:Card>
+    </Grid>
+</Window>

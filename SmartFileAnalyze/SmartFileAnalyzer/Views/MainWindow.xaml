@@ -1,0 +1,150 @@
+﻿<Window x:Class="SmartFileAnalyzer.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        TextElement.Foreground="White"
+        TextOptions.TextFormattingMode="Ideal"
+        Title="Smart File Analyzer - AI Workspace" Height="750" Width="1200"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop x:Name="MainGrad1" Color="#0B0F19" Offset="0.0"/>
+                <GradientStop x:Name="MainGrad2" Color="#1E1B4B" Offset="0.5"/>
+                <GradientStop x:Name="MainGrad3" Color="#3B0764" Offset="1.0"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+        <Grid.Triggers>
+            <EventTrigger RoutedEvent="Loaded">
+                <BeginStoryboard>
+                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                        <ColorAnimation Storyboard.TargetName="MainGrad1" Storyboard.TargetProperty="Color" To="#172554" Duration="0:0:8"/>
+                        <ColorAnimation Storyboard.TargetName="MainGrad2" Storyboard.TargetProperty="Color" To="#4C1D95" Duration="0:0:6"/>
+                        <ColorAnimation Storyboard.TargetName="MainGrad3" Storyboard.TargetProperty="Color" To="#831843" Duration="0:0:10"/>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Grid.Triggers>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <materialDesign:ColorZone Grid.Row="0" Mode="Standard" Background="#66000000" Padding="16" materialDesign:ElevationAssist.Elevation="Dp4">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <Button Content="📁 Scan" Command="{Binding ScanFilesCommand}" Margin="0,0,10,0" Style="{StaticResource MaterialDesignRaisedLightButton}" Background="#33FFFFFF" Foreground="White" BorderThickness="0"/>
+                    <Button Content="👤 Scan Faces" Command="{Binding ClusterFacesCommand}" Margin="0,0,10,0" Style="{StaticResource MaterialDesignRaisedLightButton}" Background="#33FFFFFF" Foreground="White" BorderThickness="0"/>
+                    <Button Content="🛑 Cancel" Command="{Binding ScanFilesCancelCommand}" Background="#CCEF4444" BorderBrush="Transparent" Foreground="White" Margin="0,0,10,0"/>
+                    <Button Content="🗑️ Delete" Command="{Binding DeleteSelectedCommand}" Background="#CCB91C1C" BorderBrush="Transparent" Foreground="White"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                    <Button Content="⚙️ Settings" Click="Settings_Click" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Margin="0,0,10,0"/>
+                    <Button Content="🚪 Logout" Click="Logout_Click" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White"/>
+                </StackPanel>
+            </DockPanel>
+        </materialDesign:ColorZone>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="350"/>
+            </Grid.ColumnDefinitions>
+
+            <materialDesign:Card Grid.Column="0" Margin="16" Background="#99121212" UniformCornerRadius="12" materialDesign:ElevationAssist.Elevation="Dp4">
+                <ListView ItemsSource="{Binding FileItems}" Margin="8" Background="Transparent" Foreground="White">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Select" Width="60">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Preview" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Click="PreviewImage_Click" Tag="{Binding Path}" Style="{StaticResource MaterialDesignFlatButton}" Foreground="#A78BFA" Content="👁️ View"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="File Name" Width="200" DisplayMemberBinding="{Binding Name}"/>
+                            <GridViewColumn Header="Status" Width="180">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Info}" FontWeight="SemiBold" Foreground="#60A5FA"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Path" Width="300" DisplayMemberBinding="{Binding Path}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </materialDesign:Card>
+
+            <materialDesign:Card Grid.Column="1" Margin="0,16,16,16" Background="#B3000000" UniformCornerRadius="12" materialDesign:ElevationAssist.Elevation="Dp4">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="#4D6D28D9" Padding="16" CornerRadius="12,12,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <materialDesign:PackIcon Kind="AutoAwesome" Foreground="#FBCFE8" Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="AI Copilot" FontWeight="Bold" Foreground="White" FontSize="16" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <ComboBox ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel}" Background="#33FFFFFF" Foreground="White" Padding="8,4" BorderThickness="0" materialDesign:HintAssist.Hint="Select AI Engine" materialDesign:TextFieldAssist.UnderlineBrush="Transparent"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" Margin="10" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding ChatHistory}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,5,0,5" Padding="10" CornerRadius="8" Background="#33FFFFFF">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Sender}" FontWeight="Bold" Foreground="#C084FC" FontSize="11"/>
+                                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="White"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <ProgressBar Grid.Row="2" IsIndeterminate="True" Visibility="{Binding IsAiThinking, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" Margin="10,0" Foreground="#C084FC"/>
+
+                    <Grid Grid.Row="3" Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding UserInput, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Ask me to scan..." Style="{StaticResource MaterialDesignOutlinedTextBox}" Foreground="White" BorderBrush="#66FFFFFF"/>
+                        <Button Grid.Column="1" Command="{Binding SendMessageCommand}" Content="Send" Background="#6D28D9" BorderBrush="Transparent" Foreground="White" Margin="10,0,0,0" IsDefault="True"/>
+                    </Grid>
+                </Grid>
+            </materialDesign:Card>
+        </Grid>
+
+        <Border Grid.Row="1" Background="#CC000000" Panel.ZIndex="100" Visibility="{Binding IsScanning, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+            <materialDesign:Card HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32" Background="#1E1E1E" materialDesign:ElevationAssist.Elevation="Dp8" UniformCornerRadius="16">
+                <StackPanel Width="300">
+                    <TextBlock Text="Processing Engine Active" Style="{StaticResource MaterialDesignHeadline5TextBlock}" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding ProgressStatus}" Style="{StaticResource MaterialDesignSubtitle2TextBlock}" Foreground="#9CA3AF" HorizontalAlignment="Center" Margin="0,0,0,24"/>
+                    <ProgressBar Height="10" Minimum="0" Maximum="100" Value="{Binding ScanProgress}" Style="{StaticResource MaterialDesignLinearProgressBar}" Foreground="#6D28D9"/>
+                </StackPanel>
+            </materialDesign:Card>
+        </Border>
+
+        <materialDesign:ColorZone Grid.Row="2" Mode="Standard" Background="#66000000" Padding="16,8">
+            <TextBlock Text="{Binding ProgressStatus}" FontWeight="Bold" Foreground="#9CA3AF"/>
+        </materialDesign:ColorZone>
+    </Grid>
+</Window>
